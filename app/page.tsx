@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { EVENING_SLOTS, hasEveningSchedule } from "@/lib/schedule-overrides";
 import {
   Scissors,
   Clock,
@@ -2236,7 +2237,13 @@ export default function GioModularStudio() {
                     Zeitslots am {selectedDayDetails.dateStr}
                   </h3>
                   <div className="space-y-2">
-                    {STANDARD_STUDIO_SLOTS.map((slotTime) => {
+                    {(hasEveningSchedule(selectedDayDetails.dateStr)
+                      ? Array.from(new Set([
+                          ...EVENING_SLOTS,
+                          ...selectedDayDetails.bookings.map((booking) => booking.time),
+                        ])).sort()
+                      : STANDARD_STUDIO_SLOTS
+                    ).map((slotTime) => {
                       const booking = selectedDayDetails.bookings.find((b) => b.time === slotTime);
                       return (
                         <div

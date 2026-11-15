@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { EVENING_SLOTS, hasEveningSchedule } from "./schedule-overrides";
 
 export type BookingStatus = "confirmed" | "cancelled" | "completed" | "in_progress" | "blocked";
 
@@ -310,7 +311,9 @@ export async function lockdownDay(
     "16:00", "16:45", "17:30", "18:15", "19:00", "19:45", "20:30",
   ];
 
-  const allTargetSlots = Array.from(new Set([...websiteSlots, ...standardSlots])).sort();
+  const allTargetSlots = hasEveningSchedule(dateStr)
+    ? [...EVENING_SLOTS]
+    : Array.from(new Set([...websiteSlots, ...standardSlots])).sort();
 
   // Bestehende Buchungen abrufen (nur aktive, nicht stornierte)
   const existingRows = await sql`
